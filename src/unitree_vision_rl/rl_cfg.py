@@ -59,6 +59,14 @@ def unitree_go2_ppo_runner_cfg() -> RslRlOnPolicyRunnerCfg:
   )
 
 
+# robust teacher. entropy_coef 0.005 collapsed exploration (robust-teacher-1 never left
+# terrain level 0), so it stays at the default 0.01 until each robust change is tested
+def unitree_go2_robust_ppo_runner_cfg() -> RslRlOnPolicyRunnerCfg:
+  cfg = unitree_go2_ppo_runner_cfg()
+  cfg.wandb_tags = ("go2", "velocity", "robust")
+  return cfg
+
+
 def unitree_go2_student_runner_cfg() -> RslRlDistillationRunnerCfg:
   return RslRlDistillationRunnerCfg(
     student=RslRlModelCfg(
@@ -157,3 +165,24 @@ def unitree_go2_RNN_student_runner_cfg() -> RslRlDistillationRunnerCfg:
     num_steps_per_env=24,
     max_iterations=10_000,
   )
+
+# stairs teacher
+def unitree_go2_stairs_ppo_runner_cfg() -> RslRlOnPolicyRunnerCfg:
+  cfg = unitree_go2_ppo_runner_cfg()
+  cfg.wandb_tags = ("go2", "velocity", "robust", "stairs")
+  return cfg
+
+
+# stairs students
+def unitree_go2_stairs_student_runner_cfg() -> RslRlDistillationRunnerCfg:
+  cfg = unitree_go2_student_runner_cfg()
+  cfg.student.distribution_cfg["init_std"] = 0.2
+  cfg.wandb_tags = ("go2", "velocity", "student", "cnn", "stairs")
+  return cfg
+
+
+def unitree_go2_RNN_stairs_student_runner_cfg() -> RslRlDistillationRunnerCfg:
+  cfg = unitree_go2_RNN_student_runner_cfg()
+  cfg.student.distribution_cfg["init_std"] = 0.2
+  cfg.wandb_tags = ("go2", "velocity", "student", "cnn/rnn", "stairs")
+  return cfg
