@@ -109,6 +109,66 @@ register_mjlab_task(
   runner_cls=Go2DistillationRunner,
 )
 
+# robust teacher
+register_mjlab_task(
+  task_id="Velocity-Robust-Unitree-Go2",
+  env_cfg=unitree_go2_robust_env_cfg(),
+  play_env_cfg=unitree_go2_robust_env_cfg(play=True),
+  rl_cfg=unitree_go2_robust_ppo_runner_cfg(),
+  runner_cls=VelocityOnPolicyRunner,
+)
+register_mjlab_task(
+  task_id="Student-Robust-Zedm-Phase",
+  env_cfg=unitree_go2_student_robust_zedm_env_cfg(),
+  play_env_cfg=unitree_go2_student_robust_zedm_env_cfg(play=True),
+  rl_cfg=unitree_go2_student_runner_cfg(),
+  runner_cls=Go2DistillationRunner,
+)
+register_mjlab_task(
+  task_id="Student-RNN-Robust-Zedm-Phase",
+  env_cfg=unitree_go2_student_robust_zedm_env_cfg(),
+  play_env_cfg=unitree_go2_student_robust_zedm_env_cfg(play=True),
+  rl_cfg=unitree_go2_RNN_student_runner_cfg(),
+  runner_cls=Go2DistillationRunner,
+)
+register_mjlab_task(
+  task_id="Student-Robust-D435-Phase",
+  env_cfg=unitree_go2_student_robust_d435_env_cfg(),
+  play_env_cfg=unitree_go2_student_robust_d435_env_cfg(play=True),
+  rl_cfg=unitree_go2_student_runner_cfg(),
+  runner_cls=Go2DistillationRunner,
+)
+register_mjlab_task(
+  task_id="Student-RNN-Robust-D435-Phase",
+  env_cfg=unitree_go2_student_robust_d435_env_cfg(),
+  play_env_cfg=unitree_go2_student_robust_d435_env_cfg(play=True),
+  rl_cfg=unitree_go2_RNN_student_runner_cfg(),
+  runner_cls=Go2DistillationRunner,
+)
+
+# stairs teacher (resume robust-teacher) and its D435 students
+register_mjlab_task(
+  task_id="Velocity-Stairs-Unitree-Go2",
+  env_cfg=unitree_go2_stairs_env_cfg(),
+  play_env_cfg=unitree_go2_stairs_env_cfg(play=True),
+  rl_cfg=unitree_go2_stairs_ppo_runner_cfg(),
+  runner_cls=VelocityOnPolicyRunner,
+)
+register_mjlab_task(
+  task_id="Student-Stairs-D435-Phase",
+  env_cfg=unitree_go2_student_stairs_d435_env_cfg(),
+  play_env_cfg=unitree_go2_student_stairs_d435_env_cfg(play=True),
+  rl_cfg=unitree_go2_stairs_student_runner_cfg(),
+  runner_cls=Go2DistillationRunner,
+)
+register_mjlab_task(
+  task_id="Student-RNN-Stairs-D435-Phase",
+  env_cfg=unitree_go2_student_stairs_d435_env_cfg(),
+  play_env_cfg=unitree_go2_student_stairs_d435_env_cfg(play=True),
+  rl_cfg=unitree_go2_RNN_stairs_student_runner_cfg(),
+  runner_cls=Go2DistillationRunner,
+)
+
 register_mjlab_task(
   task_id="Finetune",
   env_cfg=unitree_go2_finetune_env_cfg(),
