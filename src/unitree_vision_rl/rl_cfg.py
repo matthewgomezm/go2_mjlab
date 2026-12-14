@@ -114,25 +114,25 @@ def unitree_go2_student_runner_cfg() -> RslRlDistillationRunnerCfg:
     max_iterations=10_000,
   )
 
+
 # custom CNN/RNN Model
 def unitree_go2_RNN_student_runner_cfg() -> RslRlDistillationRunnerCfg:
   return RslRlDistillationRunnerCfg(
-    student = RslRlModelCfg(
-      hidden_dims = (512, 256, 128),
-      activation = "elu",
-      obs_normalization = True,
-      cnn_cfg = CNN_CFG,
-      class_name = "unitree_vision_rl.algorithm.models:CNNRNNModel",
+    student=RslRlModelCfg(
+      hidden_dims=(512, 256, 128),
+      activation="elu",
+      obs_normalization=True,
+      cnn_cfg=CNN_CFG,
+      class_name="unitree_vision_rl.algorithm.models:CNNRNNModel",
       # rollout noise only; distillation never trains std. ~teacher's final PPO std
       distribution_cfg={
         "class_name": "GaussianDistribution",
         "init_std": 0.5,
         "std_type": "scalar",
       },
-      rnn_type = "lstm",
-      rnn_hidden_dim = 256,
-      rnn_num_layers = 1,
-
+      rnn_type="lstm",
+      rnn_hidden_dim=256,
+      rnn_num_layers=1,
     ),
     teacher=RslRlModelCfg(
       hidden_dims=(512, 256, 128),
@@ -144,12 +144,12 @@ def unitree_go2_RNN_student_runner_cfg() -> RslRlDistillationRunnerCfg:
         "std_type": "scalar",
       },
     ),
-    algorithm = RslRlDistillationAlgorithmCfg(
+    algorithm=RslRlDistillationAlgorithmCfg(
       num_learning_epochs=5,
       gradient_length=15,
       learning_rate=1.0e-3,
       max_grad_norm=1.0,
-      loss_type="huber",   # or "mse"
+      loss_type="huber",  # or "mse"
       optimizer="adam",
     ),
     obs_groups={
@@ -165,6 +165,7 @@ def unitree_go2_RNN_student_runner_cfg() -> RslRlDistillationRunnerCfg:
     num_steps_per_env=24,
     max_iterations=10_000,
   )
+
 
 # stairs teacher
 def unitree_go2_stairs_ppo_runner_cfg() -> RslRlOnPolicyRunnerCfg:
@@ -185,4 +186,20 @@ def unitree_go2_RNN_stairs_student_runner_cfg() -> RslRlDistillationRunnerCfg:
   cfg = unitree_go2_RNN_student_runner_cfg()
   cfg.student.distribution_cfg["init_std"] = 0.2
   cfg.wandb_tags = ("go2", "velocity", "student", "cnn/rnn", "stairs")
+  return cfg
+
+
+# DeFM students: RNN robust D435 student (student-9), CNN -> frozen DeFM encoder
+def unitree_go2_RNN_defm_student_runner_cfg(
+  variant: str,
+) -> RslRlDistillationRunnerCfg:
+  cfg = unitree_go2_RNN_student_runner_cfg()
+  cfg.student.class_name = "unitree_vision_rl.algorithm.models:DeFMFeatRNNModel"
+  # cutoff and image shape must match the d435 DeFM env (export-time encoder)
+  cfg.student.cnn_cfg = {
+    "defm_variant": variant,
+    "cutoff_distance": 2.0,
+    "image_shape": (128, 224),
+  }
+  cfg.wandb_tags = ("go2", "velocity", "student", "defm", variant, "robust")
   return cfg

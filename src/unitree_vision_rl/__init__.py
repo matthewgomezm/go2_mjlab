@@ -169,6 +169,21 @@ register_mjlab_task(
   runner_cls=Go2DistillationRunner,
 )
 
+# frozen DeFM encoder students, same env + teacher as student-9 (robust-teacher-3)
+for _suffix, _variant in (
+  ("EffB0", "defm_efficientnet_b0"),
+  ("RegY400", "defm_regnet_y_400mf"),
+  ("RegY800", "defm_regnet_y_800mf"),
+  ("R18", "defm_resnet18"),
+):
+  register_mjlab_task(
+    task_id=f"Student-RNN-Robust-D435-DeFM-{_suffix}-Phase",
+    env_cfg=unitree_go2_student_robust_d435_defm_env_cfg(_variant),
+    play_env_cfg=unitree_go2_student_robust_d435_defm_env_cfg(_variant, play=True),
+    rl_cfg=unitree_go2_RNN_defm_student_runner_cfg(_variant),
+    runner_cls=Go2DistillationRunner,
+  )
+
 register_mjlab_task(
   task_id="Finetune",
   env_cfg=unitree_go2_finetune_env_cfg(),

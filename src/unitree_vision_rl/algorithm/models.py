@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import copy
+import math
 from typing import Any
 
 import torch
 import torch.nn as nn
 from rsl_rl.models.cnn_model import CNNModel
+from rsl_rl.models.rnn_model import RNNModel
 from rsl_rl.modules import RNN, HiddenState
 from tensordict import TensorDict
 
@@ -46,17 +48,24 @@ class CNNRNNModel(CNNModel):
     )
 
     # self.obs_dim (1D groups) and self.cnn_latent_dim (CNN output) are set above
-    self.rnn = RNN(self.obs_dim + self.cnn_latent_dim, rnn_hidden_dim, rnn_num_layers, rnn_type)
+    self.rnn = RNN(
+      self.obs_dim + self.cnn_latent_dim, rnn_hidden_dim, rnn_num_layers, rnn_type
+    )
 
   def get_latent(
-    self, obs: TensorDict, masks: torch.Tensor | None = None, hidden_state: HiddenState = None
+    self,
+    obs: TensorDict,
+    masks: torch.Tensor | None = None,
+    hidden_state: HiddenState = None,
   ) -> torch.Tensor:
     """CNN+1D latent (CNNModel), then through the RNN."""
     latent = super().get_latent(obs)
     latent = self.rnn(latent, masks, hidden_state).squeeze(0)
     return latent
 
-  def reset(self, dones: torch.Tensor | None = None, hidden_state: HiddenState = None) -> None:
+  def reset(
+    self, dones: torch.Tensor | None = None, hidden_state: HiddenState = None
+  ) -> None:
     self.rnn.reset(dones, hidden_state)
 
   def get_hidden_state(self) -> HiddenState:
@@ -88,7 +97,9 @@ class _TorchCNNGRUModel(nn.Module):
   def __init__(self, model: CNNRNNModel) -> None:
     super().__init__()
     self.obs_normalizer = copy.deepcopy(model.obs_normalizer)
-    self.cnns = nn.ModuleList([copy.deepcopy(model.cnns[g]) for g in model.obs_groups_2d])
+    self.cnns = nn.ModuleList(
+      [copy.deepcopy(model.cnns[g]) for g in model.obs_groups_2d]
+    )
     self.rnn = copy.deepcopy(model.rnn.rnn)
     self.mlp = copy.deepcopy(model.mlp)
     if model.distribution is not None:
@@ -96,7 +107,9 @@ class _TorchCNNGRUModel(nn.Module):
     else:
       self.deterministic_output = nn.Identity()
     self.rnn.cpu()
-    self.register_buffer("hidden_state", torch.zeros(self.rnn.num_layers, 1, self.rnn.hidden_size))
+    self.register_buffer(
+      "hidden_state", torch.zeros(self.rnn.num_layers, 1, self.rnn.hidden_size)
+    )
 
   def forward(self, obs_1d: torch.Tensor, obs_2d: list[torch.Tensor]) -> torch.Tensor:
     latent_1d = self.obs_normalizer(obs_1d)
@@ -119,15 +132,21 @@ class _TorchCNNLSTMModel(nn.Module):
   def __init__(self, model: CNNRNNModel) -> None:
     super().__init__()
     self.obs_normalizer = copy.deepcopy(model.obs_normalizer)
-    self.cnns = nn.ModuleList([copy.deepcopy(model.cnns[g]) for g in model.obs_groups_2d])
+    self.cnns = nn.ModuleList(
+      [copy.deepcopy(model.cnns[g]) for g in model.obs_groups_2d]
+    )
     self.rnn = copy.deepcopy(model.rnn.rnn)
     self.mlp = copy.deepcopy(model.mlp)
     if model.distribution is not None:
       self.deterministic_output = model.distribution.as_deterministic_output_module()
     else:
       self.deterministic_output = nn.Identity()
-    self.register_buffer("hidden_state", torch.zeros(self.rnn.num_layers, 1, self.rnn.hidden_size))
-    self.register_buffer("cell_state", torch.zeros(self.rnn.num_layers, 1, self.rnn.hidden_size))
+    self.register_buffer(
+      "hidden_state", torch.zeros(self.rnn.num_layers, 1, self.rnn.hidden_size)
+    )
+    self.register_buffer(
+      "cell_state", torch.zeros(self.rnn.num_layers, 1, self.rnn.hidden_size)
+    )
 
   def forward(self, obs_1d: torch.Tensor, obs_2d: list[torch.Tensor]) -> torch.Tensor:
     latent_1d = self.obs_normalizer(obs_1d)
@@ -153,7 +172,9 @@ class _OnnxCNNRNNModel(nn.Module):
     super().__init__()
     self.verbose = verbose
     self.obs_normalizer = copy.deepcopy(model.obs_normalizer)
-    self.cnns = nn.ModuleList([copy.deepcopy(model.cnns[g]) for g in model.obs_groups_2d])
+    self.cnns = nn.ModuleList(
+      [copy.deepcopy(model.cnns[g]) for g in model.obs_groups_2d]
+    )
     self.rnn = copy.deepcopy(model.rnn.rnn)
     self.mlp = copy.deepcopy(model.mlp)
     if model.distribution is not None:
@@ -225,3 +246,190 @@ class _OnnxCNNRNNModel(nn.Module):
     if self.rnn_type == "lstm":
       names.append("c_out")
     return names
+
+
+#######################
+# DeFM frozen depth encoder
+#######################
+# pinned commit of github.com/leggedrobotics/defm, loaded through torch.hub
+DEFM_HUB_REPO = "leggedrobotics/defm:4849a368d669ae5d34bcd612fa3620f0e8a7ab83"
+_DEFM_MEAN = (0.248880, 0.495620, 0.492858)
+_DEFM_STD = (0.139357, 0.271314, 0.297177)
+_DEFM_MAX_DEPTH_C1 = 100.0
+_DEFM_MAX_DEPTH_C2 = 9.0
+
+
+class DeFMEncoder(nn.Module):
+  """Frozen DeFM CNN backbone as a drop-in for rsl_rl's CNN."""
+
+  output_channels = None
+
+  def __init__(self, variant: str, cutoff_distance: float) -> None:
+    super().__init__()
+    self.cutoff_distance = cutoff_distance
+    self.backbone = torch.hub.load(
+      DEFM_HUB_REPO, variant, pretrained=True, trust_repo=True, verbose=False
+    )
+    # only the backbone + pooled C5 is used; drop the BiFPN head
+    del self.backbone.fpn
+    del self.backbone.norm_patch
+    for p in self.backbone.parameters():
+      p.requires_grad_(False)
+    self.backbone.eval()
+    self.register_buffer("mean", torch.tensor(_DEFM_MEAN).view(1, 3, 1, 1))
+    self.register_buffer("std", torch.tensor(_DEFM_STD).view(1, 3, 1, 1))
+    with torch.no_grad():
+      self.output_dim = int(self.forward(torch.ones(1, 1, 64, 64)).shape[-1])
+
+  def train(self, mode: bool = True) -> DeFMEncoder:
+    super().train(mode)
+    self.backbone.eval()
+    return self
+
+  def preprocess(self, x: torch.Tensor) -> torch.Tensor:
+    """defm.utils.utils.convert_to_3channel_metric + Normalize, batched."""
+    depth = torch.clamp(x * self.cutoff_distance, 0.0, _DEFM_MAX_DEPTH_C1)
+    log_depth = torch.log1p(depth)
+    c1 = log_depth / math.log1p(_DEFM_MAX_DEPTH_C1)
+    c2 = torch.clamp(log_depth / math.log1p(_DEFM_MAX_DEPTH_C2), 0.0, 1.0)
+    min_log = log_depth.amin(dim=(-2, -1), keepdim=True)
+    max_log = log_depth.amax(dim=(-2, -1), keepdim=True)
+    rng = max_log - min_log
+    c3 = torch.where(
+      rng > 0, (log_depth - min_log) / rng.clamp_min(1e-12), torch.zeros_like(log_depth)
+    )
+    return (torch.cat([c1, c2, c3], dim=1) - self.mean) / self.std
+
+  def forward(self, x: torch.Tensor) -> torch.Tensor:
+    with torch.no_grad():
+      return self.backbone.forward_no_bifpn(self.preprocess(x))["global_backbone"]
+
+
+_DEFM_ENCODERS: dict[tuple[str, float, str], DeFMEncoder] = {}
+
+
+def get_defm_encoder(
+  variant: str, cutoff_distance: float, device: str | torch.device
+) -> DeFMEncoder:
+  """One shared frozen encoder per (variant, cutoff, device), for env obs terms."""
+  key = (variant, cutoff_distance, str(device))
+  if key not in _DEFM_ENCODERS:
+    _DEFM_ENCODERS[key] = DeFMEncoder(variant, cutoff_distance).to(device).eval()
+  return _DEFM_ENCODERS[key]
+
+
+class DeFMFeatRNNModel(RNNModel):
+  """RNN student over proprio + cached DeFM features.
+
+  The env's camera obs group already holds the frozen DeFM feature
+  (mdp.defm_features), so rollouts store features, not images, and the
+  update never re-runs the backbone. For deployment the ONNX export puts the
+  encoder back in front, so the policy still takes the raw depth image.
+
+  cnn_cfg carries the DeFM settings (rsl_rl's RNNModel has no CNN):
+  {"defm_variant": ..., "cutoff_distance": 2.0, "image_shape": (H, W),
+   "feature_group": "camera"}
+  """
+
+  def __init__(
+    self,
+    obs: TensorDict,
+    obs_groups: dict[str, list[str]],
+    obs_set: str,
+    output_dim: int,
+    hidden_dims: tuple[int, ...] | list[int] = (256, 256, 256),
+    activation: str = "elu",
+    obs_normalization: bool = False,
+    distribution_cfg: dict | None = None,
+    cnn_cfg: dict[str, Any] | None = None,
+    rnn_type: str = "lstm",
+    rnn_hidden_dim: int = 256,
+    rnn_num_layers: int = 1,
+  ) -> None:
+    super().__init__(
+      obs,
+      obs_groups,
+      obs_set,
+      output_dim,
+      hidden_dims,
+      activation,
+      obs_normalization,
+      distribution_cfg,
+      rnn_type,
+      rnn_hidden_dim,
+      rnn_num_layers,
+    )
+    assert cnn_cfg is not None and "defm_variant" in cnn_cfg
+    self.feature_group = cnn_cfg.get("feature_group", "camera")
+    # the feature group must be last so [proprio, feature] splits cleanly
+    assert self.obs_groups[-1] == self.feature_group, self.obs_groups
+    self.image_shape = tuple(cnn_cfg["image_shape"])
+    # export-only copy of the frozen encoder (training reads env features)
+    self.export_encoder = DeFMEncoder(
+      cnn_cfg["defm_variant"], cnn_cfg["cutoff_distance"]
+    )
+    self.feature_dim = obs[self.feature_group].shape[-1]
+    assert self.feature_dim == self.export_encoder.output_dim
+
+  def as_jit(self) -> nn.Module:
+    raise NotImplementedError("DeFM students export to ONNX only")
+
+  def as_onnx(self, verbose: bool = False) -> nn.Module:
+    return _OnnxDeFMFeatRNNModel(self, verbose)
+
+
+class _OnnxDeFMFeatRNNModel(nn.Module):
+  """ONNX: (obs, depth image, h, c) -> encoder -> normalizer -> LSTM -> MLP.
+
+  Same inputs/outputs as _OnnxCNNRNNModel, so the deploy side only sees a
+  bigger camera input.
+  """
+
+  is_recurrent: bool = True
+
+  def __init__(self, model: DeFMFeatRNNModel, verbose: bool) -> None:
+    super().__init__()
+    self.verbose = verbose
+    self.encoder = copy.deepcopy(model.export_encoder)
+    self.obs_normalizer = copy.deepcopy(model.obs_normalizer)
+    self.rnn = copy.deepcopy(model.rnn.rnn)
+    self.mlp = copy.deepcopy(model.mlp)
+    if model.distribution is not None:
+      self.deterministic_output = model.distribution.as_deterministic_output_module()
+    else:
+      self.deterministic_output = nn.Identity()
+    assert isinstance(self.rnn, nn.LSTM), "DeFM students use an LSTM"
+    self.feature_group = model.feature_group
+    self.obs_dim_1d = model.obs_dim - model.feature_dim
+    self.image_shape = model.image_shape
+    self.hidden_size = self.rnn.hidden_size
+    self.num_layers = self.rnn.num_layers
+
+  def forward(
+    self,
+    obs_1d: torch.Tensor,
+    image: torch.Tensor,
+    h_in: torch.Tensor,
+    c_in: torch.Tensor,
+  ):
+    feat = self.encoder(image)
+    x = self.obs_normalizer(torch.cat([obs_1d, feat], dim=-1))
+    x, (h, c) = self.rnn(x.unsqueeze(0), (h_in, c_in))
+    out = self.deterministic_output(self.mlp(x.squeeze(0)))
+    return out, h, c
+
+  def get_dummy_inputs(self) -> tuple[torch.Tensor, ...]:
+    return (
+      torch.zeros(1, self.obs_dim_1d),
+      torch.ones(1, 1, *self.image_shape),
+      torch.zeros(self.num_layers, 1, self.hidden_size),
+      torch.zeros(self.num_layers, 1, self.hidden_size),
+    )
+
+  @property
+  def input_names(self) -> list[str]:
+    return ["obs", self.feature_group, "h_in", "c_in"]
+
+  @property
+  def output_names(self) -> list[str]:
+    return ["actions", "h_out", "c_out"]

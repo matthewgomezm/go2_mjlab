@@ -53,3 +53,18 @@ def cam_depth(
   sensor._depth_dropout_p[ids] = torch.empty_like(
     sensor._depth_dropout_p[ids]
   ).uniform_(*dropout_prob)
+
+
+def defm_features(
+  env: ManagerBasedRlEnv,
+  sensor_name: str,
+  cutoff_distance: float,
+  min_depth: float,
+  defm_variant: str,
+) -> torch.Tensor:
+  """Frozen DeFM feature of the depth image, computed once per env step.
+  """
+  from unitree_vision_rl.algorithm.models import get_defm_encoder
+
+  depth = camera_depth_no_hit_far(env, sensor_name, cutoff_distance, min_depth)
+  return get_defm_encoder(defm_variant, cutoff_distance, env.device)(depth)
