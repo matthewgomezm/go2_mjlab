@@ -61,10 +61,15 @@ def defm_features(
   cutoff_distance: float,
   min_depth: float,
   defm_variant: str,
+  defm_stage: str = "pooled",
 ) -> torch.Tensor:
   """Frozen DeFM feature of the depth image, computed once per env step.
+
+  defm_stage="pooled": (N, C) global feature. "c4_pool2": (N, C, H/32, W/32)
+  2x2-avg-pooled map of the network cut after stage 3.
   """
   from unitree_vision_rl.algorithm.models import get_defm_encoder
 
   depth = camera_depth_no_hit_far(env, sensor_name, cutoff_distance, min_depth)
-  return get_defm_encoder(defm_variant, cutoff_distance, env.device)(depth)
+  encoder = get_defm_encoder(defm_variant, cutoff_distance, env.device, defm_stage)
+  return encoder(depth)

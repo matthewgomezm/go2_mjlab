@@ -203,3 +203,19 @@ def unitree_go2_RNN_defm_student_runner_cfg(
   }
   cfg.wandb_tags = ("go2", "velocity", "student", "defm", variant, "robust")
   return cfg
+
+
+# DeFM cut after stage 3: spatial C4 map -> trainable head -> LSTM (student-12)
+def unitree_go2_RNN_defm_spatial_student_runner_cfg(
+  variant: str,
+) -> RslRlDistillationRunnerCfg:
+  cfg = unitree_go2_RNN_student_runner_cfg()
+  cfg.student.class_name = "unitree_vision_rl.algorithm.models:DeFMSpatialRNNModel"
+  cfg.student.cnn_cfg = {
+    "defm_variant": variant,
+    "cutoff_distance": 2.0,
+    "image_shape": (128, 224),
+    "head_channels": 32,
+  }
+  cfg.wandb_tags = ("go2", "velocity", "student", "defm", variant, "c4", "robust")
+  return cfg

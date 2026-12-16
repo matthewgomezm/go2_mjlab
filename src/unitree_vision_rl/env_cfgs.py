@@ -805,6 +805,7 @@ DEFM_CAMERA_WIDTH = 224
 def unitree_go2_student_robust_d435_defm_env_cfg(
   defm_variant: str,
   play: bool = False,
+  defm_stage: str = "pooled",
 ) -> ManagerBasedRlEnvCfg:
   cfg = unitree_go2_student_robust_d435_env_cfg(play=play)
   cfg.scene.sensors = tuple(
@@ -817,6 +818,6 @@ def unitree_go2_student_robust_d435_defm_env_cfg(
   cfg.observations["camera"].terms["depth"] = replace(
     depth,
     func=custom_mdp.defm_features,
-    params={**depth.params, "defm_variant": defm_variant},
+    params={**depth.params, "defm_variant": defm_variant, "defm_stage": defm_stage},
   )
   return cfg

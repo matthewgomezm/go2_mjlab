@@ -5,11 +5,11 @@ import math
 from typing import Any
 
 import torch
-import torch.nn as nn
 from rsl_rl.models.cnn_model import CNNModel
 from rsl_rl.models.rnn_model import RNNModel
 from rsl_rl.modules import RNN, HiddenState
 from tensordict import TensorDict
+from torch import nn
 
 
 # class for CNN encoding, passed thru RNN, fed 1D into MLP
@@ -264,22 +264,33 @@ class DeFMEncoder(nn.Module):
 
   output_channels = None
 
-  def __init__(self, variant: str, cutoff_distance: float) -> None:
+  def __init__(
+    self, variant: str, cutoff_distance: float, stage: str = "pooled"
+  ) -> None:
+    """stage="pooled": LayerNorm'd global average of C5 (B, C).
+    stage="c4_pool2": the network cut after its third stage, its raw stride-16
+    C4 map 2x2 average-pooled (B, C, H/32, W/32); the pool is fixed, only to
+    shrink the cached obs. Stage 4 is dropped, the kept weights are untouched.
+    """
     super().__init__()
+    assert stage in ("pooled", "c4_pool2"), stage
     self.cutoff_distance = cutoff_distance
+    self.stage = stage
     self.backbone = torch.hub.load(
       DEFM_HUB_REPO, variant, pretrained=True, trust_repo=True, verbose=False
     )
     # only the backbone + pooled C5 is used; drop the BiFPN head
     del self.backbone.fpn
     del self.backbone.norm_patch
+    if stage == "c4_pool2":
+      self.backbone = _truncate_to_c4(self.backbone.backbone)
     for p in self.backbone.parameters():
       p.requires_grad_(False)
     self.backbone.eval()
     self.register_buffer("mean", torch.tensor(_DEFM_MEAN).view(1, 3, 1, 1))
     self.register_buffer("std", torch.tensor(_DEFM_STD).view(1, 3, 1, 1))
     with torch.no_grad():
-      self.output_dim = int(self.forward(torch.ones(1, 1, 64, 64)).shape[-1])
+      self.output_dim = int(self.forward(torch.ones(1, 1, 64, 64)).shape[1])
 
   def train(self, mode: bool = True) -> DeFMEncoder:
     super().train(mode)
@@ -302,19 +313,40 @@ class DeFMEncoder(nn.Module):
 
   def forward(self, x: torch.Tensor) -> torch.Tensor:
     with torch.no_grad():
+      if self.stage == "c4_pool2":
+        return nn.functional.avg_pool2d(self.backbone(self.preprocess(x)), 2)
       return self.backbone.forward_no_bifpn(self.preprocess(x))["global_backbone"]
 
 
-_DEFM_ENCODERS: dict[tuple[str, float, str], DeFMEncoder] = {}
+def _truncate_to_c4(extractor: nn.Module) -> nn.Module:
+  """Cut DeFM's traced feature extractor (returns c3/c4/c5) after stage 3.
+
+  Re-points the graph output at the c4 node and drops everything after it, so
+  the result only holds the stem + stages 1-3 with their pretrained weights.
+  """
+  graph = copy.deepcopy(extractor.graph)
+  out = next(n for n in graph.nodes if n.op == "output")
+  out.args = (out.args[0]["c4"],)
+  gm = torch.fx.GraphModule(extractor, graph)
+  gm.graph.eliminate_dead_code()
+  gm.recompile()
+  gm.delete_all_unused_submodules()
+  return gm
+
+
+_DEFM_ENCODERS: dict[tuple[str, float, str, str], DeFMEncoder] = {}
 
 
 def get_defm_encoder(
-  variant: str, cutoff_distance: float, device: str | torch.device
+  variant: str,
+  cutoff_distance: float,
+  device: str | torch.device,
+  stage: str = "pooled",
 ) -> DeFMEncoder:
-  """One shared frozen encoder per (variant, cutoff, device), for env obs terms."""
-  key = (variant, cutoff_distance, str(device))
+  """One shared frozen encoder per (variant, cutoff, stage, device), for env obs."""
+  key = (variant, cutoff_distance, stage, str(device))
   if key not in _DEFM_ENCODERS:
-    _DEFM_ENCODERS[key] = DeFMEncoder(variant, cutoff_distance).to(device).eval()
+    _DEFM_ENCODERS[key] = DeFMEncoder(variant, cutoff_distance, stage).to(device).eval()
   return _DEFM_ENCODERS[key]
 
 
@@ -433,3 +465,124 @@ class _OnnxDeFMFeatRNNModel(nn.Module):
   @property
   def output_names(self) -> list[str]:
     return ["actions", "h_out", "c_out"]
+
+
+#######################
+# DeFM cut after stage 3, spatial C4 map -> small trainable head -> LSTM
+#######################
+class DeFMSpatialHead(nn.Module):
+  """Trainable reduction of the frozen C4 map, keeping its spatial layout.
+
+  per-location LayerNorm over channels (as DeFM normalizes its dense features)
+  -> 1x1 conv -> ELU -> flatten. For RegY400 at 128x224 the cached map is
+  (208, 4, 7) -> (32, 4, 7) = 896, i.e. a 4x7 grid of 32-ch cells (student-9's
+  CNN ends at a 2x4 grid of 32-ch cells).
+  """
+
+  output_channels = None
+
+  def __init__(self, in_channels: int, in_hw: tuple[int, int], channels: int):
+    super().__init__()
+    self.norm = nn.LayerNorm(in_channels)
+    self.conv = nn.Conv2d(in_channels, channels, kernel_size=1)
+    self.act = nn.ELU()
+    self.output_dim = channels * in_hw[0] * in_hw[1]
+
+  def forward(self, x: torch.Tensor) -> torch.Tensor:
+    x = self.norm(x.permute(0, 2, 3, 1)).permute(0, 3, 1, 2)
+    return self.act(self.conv(x)).flatten(1)
+
+
+class DeFMSpatialRNNModel(CNNRNNModel):
+  """CNN+LSTM student whose "CNN" is the trainable head over the cached C4 map.
+
+  The env's camera group holds the frozen, stage-3-cut DeFM map
+  (mdp.defm_features with defm_stage="c4_pool2"), so rollouts store maps and the
+  update never runs the backbone. The ONNX export puts the cut encoder back in
+  front of the head, so the deployed policy still takes the raw depth image.
+
+  cnn_cfg carries the DeFM settings:
+  {"defm_variant": ..., "cutoff_distance": 2.0, "image_shape": (H, W),
+   "head_channels": 32, "feature_group": "camera"}
+  """
+
+  def __init__(
+    self,
+    obs: TensorDict,
+    obs_groups: dict[str, list[str]],
+    obs_set: str,
+    output_dim: int,
+    hidden_dims: tuple[int, ...] | list[int] = (256, 256, 256),
+    activation: str = "elu",
+    obs_normalization: bool = False,
+    distribution_cfg: dict | None = None,
+    cnn_cfg: dict[str, Any] | None = None,
+    cnns: nn.ModuleDict | dict[str, nn.Module] | None = None,
+    rnn_type: str = "lstm",
+    rnn_hidden_dim: int = 256,
+    rnn_num_layers: int = 1,
+  ) -> None:
+    assert cnn_cfg is not None and "defm_variant" in cnn_cfg
+    feature_group = cnn_cfg.get("feature_group", "camera")
+    _, c, h, w = obs[feature_group].shape
+    if cnns is None:
+      cnns = {
+        feature_group: DeFMSpatialHead(c, (h, w), cnn_cfg.get("head_channels", 32))
+      }
+    super().__init__(
+      obs,
+      obs_groups,
+      obs_set,
+      output_dim,
+      hidden_dims,
+      activation,
+      obs_normalization,
+      distribution_cfg,
+      None,
+      cnns,
+      rnn_type,
+      rnn_hidden_dim,
+      rnn_num_layers,
+    )
+    assert self.obs_groups_2d == [feature_group], self.obs_groups_2d
+    self.feature_group = feature_group
+    self.image_shape = tuple(cnn_cfg["image_shape"])
+    # export-only copy of the frozen, cut encoder (training reads env maps)
+    self.export_encoder = DeFMEncoder(
+      cnn_cfg["defm_variant"], cnn_cfg["cutoff_distance"], stage="c4_pool2"
+    )
+    with torch.no_grad():
+      fmap = self.export_encoder(torch.ones(1, 1, *self.image_shape))
+    assert tuple(fmap.shape[1:]) == (c, h, w), (fmap.shape, (c, h, w))
+
+  def as_jit(self) -> nn.Module:
+    raise NotImplementedError("DeFM students export to ONNX only")
+
+  def as_onnx(self, verbose: bool = False) -> nn.Module:
+    return _OnnxDeFMSpatialRNNModel(self, verbose)
+
+
+class _OnnxDeFMSpatialRNNModel(_OnnxCNNRNNModel):
+  """ONNX: (obs, depth image, h, c) -> cut DeFM -> head -> LSTM -> MLP.
+
+  Same inputs/outputs as _OnnxCNNRNNModel, so the deploy side only sees a
+  bigger camera input.
+  """
+
+  def __init__(self, model: DeFMSpatialRNNModel, verbose: bool) -> None:
+    super().__init__(model, verbose)
+    assert self.rnn_type == "lstm", "DeFM students use an LSTM"
+    self.encoder = copy.deepcopy(model.export_encoder)
+    self.image_shape = model.image_shape
+
+  def forward(self, obs_1d: torch.Tensor, *rest: torch.Tensor):
+    image, h_in, c_in = rest
+    return super().forward(obs_1d, self.encoder(image), h_in, c_in)
+
+  def get_dummy_inputs(self) -> tuple[torch.Tensor, ...]:
+    return (
+      torch.zeros(1, self.obs_dim_1d),
+      torch.ones(1, 1, *self.image_shape),
+      torch.zeros(self.num_layers, 1, self.hidden_size),
+      torch.zeros(self.num_layers, 1, self.hidden_size),
+    )

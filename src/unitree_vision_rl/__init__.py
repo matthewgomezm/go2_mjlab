@@ -184,6 +184,19 @@ for _suffix, _variant in (
     runner_cls=Go2DistillationRunner,
   )
 
+# DeFM RegY400 cut after stage 3, spatial C4 map into the LSTM
+register_mjlab_task(
+  task_id="Student-RNN-Robust-D435-DeFM-RegY400-S3-Phase",
+  env_cfg=unitree_go2_student_robust_d435_defm_env_cfg(
+    "defm_regnet_y_400mf", defm_stage="c4_pool2"
+  ),
+  play_env_cfg=unitree_go2_student_robust_d435_defm_env_cfg(
+    "defm_regnet_y_400mf", play=True, defm_stage="c4_pool2"
+  ),
+  rl_cfg=unitree_go2_RNN_defm_spatial_student_runner_cfg("defm_regnet_y_400mf"),
+  runner_cls=Go2DistillationRunner,
+)
+
 register_mjlab_task(
   task_id="Finetune",
   env_cfg=unitree_go2_finetune_env_cfg(),
