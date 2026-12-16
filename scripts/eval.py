@@ -102,7 +102,7 @@ def main(cfg: EvalConfig) -> None:
   agent_cfg = load_rl_cfg(cfg.task)
   log_root = (Path(cfg.log_root) / agent_cfg.experiment_name).resolve()
   ckpt, cached = get_wandb_checkpoint_path(
-    log_root, Path(cfg.wandb_run_path), cfg.wandb_checkpoint_name
+    log_root, Path(cfg.wandb_run_path)
   )
   ckpt = Path(ckpt)
   run_id = cfg.wandb_run_path.rstrip("/").split("/")[-1]
