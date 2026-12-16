@@ -358,7 +358,6 @@ def unitree_go2_finetune_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
   return cfg
 
 
-
 #######################
 # hard rough env config
 #######################
@@ -429,28 +428,44 @@ def _add_student_camera(
 
   # just teacher obs to make policy better. not implementable on student
   del cfg.observations["student"].terms["height_scan"]
-  del cfg.observations["student"].terms["base_lin_vel"] 
+  del cfg.observations["student"].terms["base_lin_vel"]
 
   # adding delay to the sensors
   cfg.observations["student"].terms["base_ang_vel"] = replace(
     cfg.observations["student"].terms["base_ang_vel"],
-    delay_min_lag=1, delay_max_lag=2, delay_hold_prob=0.8, delay_update_period=0)
+    delay_min_lag=1,
+    delay_max_lag=2,
+    delay_hold_prob=0.8,
+    delay_update_period=0,
+  )
 
-  #cfg.observations["student"].terms["base_lin_vel"] = replace(
+  # cfg.observations["student"].terms["base_lin_vel"] = replace(
   #  cfg.observations["student"].terms["base_lin_vel"],
   #  delay_min_lag=2, delay_max_lag=4, delay_hold_prob=0.8, delay_update_period=0)
 
   cfg.observations["student"].terms["projected_gravity"] = replace(
     cfg.observations["student"].terms["projected_gravity"],
-    delay_min_lag=1, delay_max_lag=2, delay_hold_prob=0.8, delay_update_period=0)
+    delay_min_lag=1,
+    delay_max_lag=2,
+    delay_hold_prob=0.8,
+    delay_update_period=0,
+  )
 
   cfg.observations["student"].terms["joint_pos"] = replace(
     cfg.observations["student"].terms["joint_pos"],
-    delay_min_lag=0, delay_max_lag=1, delay_hold_prob=0.8, delay_update_period=0)
+    delay_min_lag=0,
+    delay_max_lag=1,
+    delay_hold_prob=0.8,
+    delay_update_period=0,
+  )
 
   cfg.observations["student"].terms["joint_vel"] = replace(
     cfg.observations["student"].terms["joint_vel"],
-    delay_min_lag=0, delay_max_lag=1, delay_hold_prob=0.8, delay_update_period=0)
+    delay_min_lag=0,
+    delay_max_lag=1,
+    delay_hold_prob=0.8,
+    delay_update_period=0,
+  )
 
   cfg.observations["camera"] = ObservationGroupCfg(
     terms={
@@ -571,7 +586,7 @@ def _use_zedm_camera(
     delay_update_period=0,
   )
 
-  if not play: 
+  if not play:
     cfg.events["cam_depth"].params["cutoff_distance"] = 2.0
     cfg.events["cam_depth"].params["noise_k"] = (0.002, 0.01)
 
@@ -616,7 +631,7 @@ def _use_d435_camera(
     cfg.events[name].params["asset_cfg"] = SceneEntityCfg("robot", camera_names="d435")
   cfg.events["cam_fov"].params["ranges"] = (-3.0, 3.0)
 
-  if not play: 
+  if not play:
     cfg.events["cam_depth"].params["sensor_name"] = "d435"
     cfg.events["cam_depth"].params["cutoff_distance"] = 2.0
     cfg.events["cam_depth"].params["noise_k"] = (0.003, 0.015)
@@ -631,7 +646,7 @@ def _use_d435_camera(
 def unitree_go2_robust_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
   cfg = unitree_go2_finetune_env_cfg(play=play)
 
-  # actor only scans ahead, roughly what the camera sees 
+  # actor only scans ahead, roughly what the camera sees
   # critic and upright reward keep the full terrain scan
   front_scan_cfg = RayCastSensorCfg(
     name="front_scan",
@@ -777,4 +792,28 @@ def unitree_go2_student_stairs_d435_env_cfg(
   play: bool = False,
 ) -> ManagerBasedRlEnvCfg:
   cfg = _add_student_camera(unitree_go2_stairs_env_cfg(play=play), play)
+  return _use_d435_camera(cfg, play)
+
+
+def unitree_go2_walter_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+  cfg = unitree_go2_robust_env_cfg(play=play)
+
+  cfg.scene.terrain.terrain_generator = walter_terrains_cfg()
+
+  if play:
+    tg = cfg.scene.terrain.terrain_generator
+    tg.curriculum = False
+    tg.num_cols = 5
+    tg.num_rows = 5
+    tg.border_width = 10.0
+    cfg.sim.nconmax = None
+
+  return cfg
+
+
+# RNN D435 student distilled from the walter teacher
+def unitree_go2_student_walter_d435_env_cfg(
+  play: bool = False,
+) -> ManagerBasedRlEnvCfg:
+  cfg = _add_student_camera(unitree_go2_walter_env_cfg(play=play), play)
   return _use_d435_camera(cfg, play)

@@ -170,6 +170,21 @@ register_mjlab_task(
 )
 
 register_mjlab_task(
+  task_id="Velocity-Walter-Unitree-Go2",
+  env_cfg=unitree_go2_walter_env_cfg(),
+  play_env_cfg=unitree_go2_walter_env_cfg(play=True),
+  rl_cfg=unitree_go2_walter_ppo_runner_cfg(),
+  runner_cls=VelocityOnPolicyRunner,
+)
+register_mjlab_task(
+  task_id="Student-RNN-Walter-D435-Phase",
+  env_cfg=unitree_go2_student_walter_d435_env_cfg(),
+  play_env_cfg=unitree_go2_student_walter_d435_env_cfg(play=True),
+  rl_cfg=unitree_go2_RNN_walter_student_runner_cfg(),
+  runner_cls=Go2DistillationRunner,
+)
+
+register_mjlab_task(
   task_id="Finetune",
   env_cfg=unitree_go2_finetune_env_cfg(),
   play_env_cfg=unitree_go2_finetune_env_cfg(play=True),
