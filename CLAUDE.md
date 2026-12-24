@@ -47,3 +47,4 @@ Training is a two-phase teacher/student pipeline:
 - Camera domain randomization (`dr.cam_*`) references camera name `"zedm"` while the sensor refers to `"robot/zedm"` – keep both consistent with the XML.
 - `RslRlDistillationAlgorithmCfg` carries unused `rnd_cfg`/`symmetry_cfg` fields because rsl_rl's `OnPolicyRunner.learn()` reads them regardless of algorithm.
 - Code style: 2-space indentation throughout, 88-char lines, enforced by Ruff via `[tool.ruff]` in `pyproject.toml`. Don't run Ruff with a config that drops `indent-width = 2`, or it will reindent everything to 4 spaces.
+- Always pass `--env-file .env` to `uv` commands just in case work is spread across different machines. Make sure it loads into the proper WandB project. 
