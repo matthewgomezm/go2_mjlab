@@ -191,3 +191,34 @@ register_mjlab_task(
   rl_cfg=unitree_go2_ppo_runner_cfg(),
   runner_cls=VelocityOnPolicyRunner,
 )
+
+
+register_mjlab_task(
+  task_id="Loading-Dock-Unitree-Go2",
+  env_cfg=unitree_go2_loading_dock_env_cfg(),
+  play_env_cfg=unitree_go2_loading_dock_env_cfg(play=True),
+  rl_cfg=unitree_go2_ppo_runner_cfg(),
+  runner_cls=VelocityOnPolicyRunner,
+)
+register_mjlab_task(
+  task_id="Student-RNN-Loading-Dock-D435-Phase",
+  env_cfg=unitree_go2_student_loading_dock_d435_env_cfg(),
+  play_env_cfg=unitree_go2_student_loading_dock_d435_env_cfg(play=True),
+  rl_cfg=unitree_go2_RNN_walter_student_runner_cfg(),
+  runner_cls=Go2DistillationRunner,
+)
+
+register_mjlab_task(
+  task_id="Urban-Ruins-Unitree-Go2",
+  env_cfg=unitree_go2_urban_ruins_env_cfg(),
+  play_env_cfg=unitree_go2_urban_ruins_env_cfg(play=True),
+  rl_cfg=unitree_go2_ppo_runner_cfg(),
+  runner_cls=VelocityOnPolicyRunner,
+)
+register_mjlab_task(
+  task_id="Student-RNN-Urban-Ruins-D435-Phase",
+  env_cfg=unitree_go2_student_urban_ruins_d435_env_cfg(),
+  play_env_cfg=unitree_go2_student_urban_ruins_d435_env_cfg(play=True),
+  rl_cfg=unitree_go2_RNN_walter_student_runner_cfg(),
+  runner_cls=Go2DistillationRunner,
+)

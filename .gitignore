@@ -41,6 +41,7 @@ checkpoints/*
 
 # PNG files
 *.png
+!src/unitree_vision_rl/sim_assets/**/*.png
 **/assets/hfield.png
 
 # PDF files

@@ -1,0 +1,15 @@
+<mujoco model="curb">
+  <compiler angle="radian"/>
+
+  <asset>
+    <texture type="2d" colorspace="linear" name="a_d" file="a_d.png"/>
+    <material name="material_0" texture="a_d"/>
+    <mesh name="curb_0" file="curb_0.obj" inertia="shell"/>
+    <mesh name="hull_0" vertex="-0.5 -0.0693 0 -0.5 0.0693 0 -0.5 0.0693 0.3 -0.5 0.0683 0.3 0.5 -0.0693 0 0.5 0.0693 0 0.5 0.0693 0.3 0.5 0.0683 0.3 0.5 -0.0273 0.3 0.5 -0.0382 0.2986 0.499 -0.0273 0.3 -0.5 -0.0382 0.2986 -0.5 -0.0273 0.3 -0.499 -0.0273 0.3 0.5 -0.0483 0.2944 -0.5 -0.0483 0.2944 0.5 -0.057 0.2877 0.499 -0.057 0.2877 -0.5 -0.057 0.2877 -0.499 -0.057 0.2877 0.5 -0.0637 0.279 -0.5 -0.0637 0.279 0.5 -0.0679 0.2689 0.499 -0.0679 0.2689 -0.5 -0.0679 0.2689 0.5 -0.0693 0.258 -0.5 -0.0693 0.258" inertia="shell"/>
+  </asset>
+
+  <worldbody>
+    <geom name="visual_0" type="mesh" contype="0" conaffinity="0" group="2" material="material_0" mesh="curb_0"/>
+    <geom name="collision_0" type="mesh" group="4" rgba="0.2 0.6 0.2 0.4" mesh="hull_0"/>
+  </worldbody>
+</mujoco>

@@ -1,0 +1,105 @@
+<mujoco model="stairs">
+  <compiler angle="radian"/>
+
+  <asset>
+    <material name="material_0" rgba="0.35 0.36 0.38 1"/>
+    <material name="material_1" rgba="0.75 0.75 0.72 1"/>
+    <mesh name="stairs_0" file="stairs_0.obj" inertia="shell"/>
+    <mesh name="stairs_1" file="stairs_1.obj" inertia="shell"/>
+  </asset>
+
+  <worldbody>
+    <geom name="visual_0" type="mesh" contype="0" conaffinity="0" group="2" material="material_0" mesh="stairs_0"/>
+    <geom name="visual_1" type="mesh" contype="0" conaffinity="0" group="2" material="material_1" mesh="stairs_1"/>
+    <geom name="added_0" size="0.01 0.695 0.03" pos="-1.72 0.361 0.03" type="box" contype="0" conaffinity="0" group="2" rgba="0.35 0.36 0.38 1"/>
+    <geom name="added_1" size="0.01 0.695 0.05" pos="-1.5 0.361 0.16" type="box" contype="0" conaffinity="0" group="2" rgba="0.35 0.36 0.38 1"/>
+    <geom name="added_2" size="0.01 0.695 0.05" pos="-1.28 0.361 0.31" type="box" contype="0" conaffinity="0" group="2" rgba="0.35 0.36 0.38 1"/>
+    <geom name="added_3" size="0.01 0.695 0.05" pos="-1.06 0.361 0.46" type="box" contype="0" conaffinity="0" group="2" rgba="0.35 0.36 0.38 1"/>
+    <geom name="added_4" size="0.01 0.695 0.05" pos="-0.84 0.361 0.61" type="box" contype="0" conaffinity="0" group="2" rgba="0.35 0.36 0.38 1"/>
+    <geom name="added_5" size="0.01 0.695 0.05" pos="-0.62 0.361 0.76" type="box" contype="0" conaffinity="0" group="2" rgba="0.35 0.36 0.38 1"/>
+    <geom name="added_6" size="0.01 0.695 0.05" pos="-0.4 0.361 0.91" type="box" contype="0" conaffinity="0" group="2" rgba="0.35 0.36 0.38 1"/>
+    <geom name="added_7" size="0.01 0.695 0.05" pos="-0.18 0.361 1.06" type="box" contype="0" conaffinity="0" group="2" rgba="0.35 0.36 0.38 1"/>
+    <geom name="added_8" size="0.01 0.695 0.07" pos="0.04 0.361 1.23" type="box" contype="0" conaffinity="0" group="2" rgba="0.35 0.36 0.38 1"/>
+    <geom name="collision_0" size="0.22 0.745 0.00499883" pos="0.24 0.335 1.305" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_1" size="0.225 0.745 0.00499883" pos="0.245 0.335 1.305" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_2" size="0.53 0.745 0.00499883" pos="0.99 0.335 1.305" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_3" size="0.525 0.335 0.00499883" pos="0.995 -0.745 1.305" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_4" size="0.11 0.745 0.00499883" pos="1.63 0.335 1.305" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_5" size="0.110625 0.695 0.025" pos="-1.61943 0.360791 0.0850011" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_6" size="0.110625 0.695 0.025" pos="-1.39943 0.360791 0.235001" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_7" size="0.110625 0.695 0.025" pos="-1.17943 0.360791 0.385001" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_8" size="0.110625 0.695 0.025" pos="-0.959434 0.360791 0.535001" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_9" size="0.110625 0.695 0.025" pos="-0.739434 0.360791 0.685001" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_10" size="0.110625 0.695 0.025" pos="-0.519434 0.360791 0.835001" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_11" size="0.110625 0.695 0.025" pos="-0.299434 0.360791 0.985001" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_12" size="0.110625 0.695 0.025" pos="-0.0794335 0.360791 1.135" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_13" size="0.01 0.69 0.00499868" pos="1.73 0.36 1.155" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_14" size="0.01 0.69 0.0749987" pos="1.73 0.36 1.225" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_15" size="0.0455966 0.0465416 0.00576958" pos="1.65563 -0.254384 0.010295" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_16" size="0.04 0.04 0.6425" pos="1.65576 -0.254556 0.652502" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_17" size="0.075 0.075 0.005" pos="1.65494 -0.25421 0.00500145" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_18" size="0.0455966 0.0465416 0.00576958" pos="1.65563 0.995616 0.010295" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_19" size="0.04 0.04 0.6425" pos="1.65576 0.995444 0.652502" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_20" size="0.075 0.075 0.005" pos="1.65494 0.99579 0.00500145" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_21" size="0.0455965 0.0465416 0.00576958" pos="0.149218 0.995617 0.010295" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_22" size="0.04 0.04 0.6425" pos="0.149346 0.995444 0.652502" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_23" size="0.075 0.075 0.005" pos="0.148532 0.995791 0.00500145" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_24" size="0.015 0.0153092 1.05273" pos="-0.851313 1.07079 0.933272" quat="0.624919 -0.330872 0.330872 -0.624919" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_25" size="0.015 0.0153092 1.05273" pos="-0.851313 1.07079 1.71497" quat="0.624919 -0.330872 0.330872 -0.624919" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_26" size="0.835134 0.0150004 0.015" pos="0.87981 1.07079 1.45" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_27" size="0.0150005 0.72 0.015" pos="1.72994 0.335791 1.45" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_28" size="0.850134 0.0150004 0.015" pos="0.89481 1.07079 2.3" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_29" size="0.0150005 0.735 0.015" pos="1.72994 0.320791 2.3" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_30" size="0.0075 0.00750008 0.420211" pos="1.72994 -0.29421 1.87402" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_31" size="0.0075 0.00750008 0.420211" pos="1.72994 -0.15421 1.87402" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_32" size="0.0075 0.00750008 0.420211" pos="1.72994 -0.0142096 1.87402" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_33" size="0.0075 0.00750008 0.420211" pos="1.72994 0.12579 1.87402" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_34" size="0.0075 0.00750007 0.420211" pos="1.72994 0.26579 1.87402" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_35" size="0.0075 0.00750007 0.420211" pos="1.72994 0.40579 1.87402" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_36" size="0.0075 0.00750008 0.420211" pos="1.72994 0.54579 1.87402" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_37" size="0.0075 0.00750008 0.420211" pos="1.72994 0.68579 1.87402" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_38" size="0.0075 0.00750008 0.420211" pos="1.72994 0.82579 1.87402" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_39" size="0.0075 0.00750008 0.420211" pos="1.72994 0.96579 1.87402" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_40" size="0.0075 0.00750008 0.420211" pos="1.59481 1.07079 1.87402" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_41" size="0.0075 0.00750008 0.420211" pos="1.45481 1.07079 1.87402" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_42" size="0.0075 0.00750008 0.420211" pos="1.31481 1.07079 1.87402" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_43" size="0.0075 0.00750008 0.420211" pos="1.17481 1.07079 1.87402" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_44" size="0.0075 0.00750008 0.420211" pos="1.03481 1.07079 1.87402" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_45" size="0.0075 0.00750008 0.420211" pos="0.89481 1.07079 1.87402" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_46" size="0.0075 0.00750008 0.420211" pos="0.75481 1.07079 1.87402" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_47" size="0.0075 0.00750008 0.420211" pos="0.61481 1.07079 1.87402" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_48" size="0.0075 0.00750008 0.420211" pos="0.47481 1.07079 1.87402" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_49" size="0.0075 0.00750008 0.420211" pos="0.33481 1.07079 1.87402" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_50" size="0.0075 0.00750008 0.420211" pos="0.19481 1.07079 1.87402" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_51" size="0.0075 0.00750008 0.388505" pos="-1.61936 1.07079 0.800374" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_52" size="0.0075 0.00750008 0.388505" pos="-1.47936 1.07079 0.897618" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_53" size="0.0075 0.00750008 0.388505" pos="-1.33936 1.07079 0.989032" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_54" size="0.0075 0.00750008 0.388505" pos="-1.19936 1.07079 1.08717" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_55" size="0.0075 0.00750008 0.388505" pos="-1.05936 1.07079 1.18348" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_56" size="0.0075 0.00750008 0.388505" pos="-0.919358 1.07079 1.2749" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_57" size="0.0075 0.00750008 0.388505" pos="-0.779358 1.07079 1.37602" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_58" size="0.0075 0.00750008 0.388505" pos="-0.639358 1.07079 1.46739" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_59" size="0.0075 0.00750008 0.388505" pos="-0.499358 1.07079 1.55481" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_60" size="0.0075 0.00750008 0.388505" pos="-0.359358 1.07079 1.65316" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_61" size="0.0075 0.00750008 0.388505" pos="-0.219358 1.07079 1.75034" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_62" size="0.0075 0.00750008 0.388505" pos="-0.0793578 1.07079 1.84906" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_63" size="0.015 0.015 0.4875" pos="1.72994 1.07079 1.7975" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_64" size="0.015 0.015 0.5025" pos="0.0296754 1.07079 1.8125" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_65" size="0.015 0.015 0.520857" pos="-1.72839 1.07079 0.625955" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_66" size="0.0150003 0.070535 1.1052" pos="-0.839316 -0.349209 0.634282" quat="0.624926 0.33086 0.330861 0.624923" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_67" size="0.845 0.01 0.00499868" pos="0.895 -0.35 1.155" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_68" size="0.845 0.01 0.0749987" pos="0.895 -0.35 1.225" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_69" size="0.0150001 0.0705351 1.1052" pos="-0.839317 1.07079 0.634282" quat="0.624925 -0.330861 0.330861 -0.624925" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_70" size="0.845 0.01 0.00499868" pos="0.895 1.07 1.155" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_71" size="0.845 0.01 0.0749987" pos="0.895 1.07 1.225" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_72" size="0.01 0.695 0.03" pos="-1.72 0.361 0.03" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_73" size="0.01 0.695 0.05" pos="-1.5 0.361 0.16" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_74" size="0.01 0.695 0.05" pos="-1.28 0.361 0.31" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_75" size="0.01 0.695 0.05" pos="-1.06 0.361 0.46" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_76" size="0.01 0.695 0.05" pos="-0.84 0.361 0.61" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_77" size="0.01 0.695 0.05" pos="-0.62 0.361 0.76" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_78" size="0.01 0.695 0.05" pos="-0.4 0.361 0.91" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_79" size="0.01 0.695 0.05" pos="-0.18 0.361 1.06" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_80" size="0.01 0.695 0.07" pos="0.04 0.361 1.23" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+  </worldbody>
+</mujoco>

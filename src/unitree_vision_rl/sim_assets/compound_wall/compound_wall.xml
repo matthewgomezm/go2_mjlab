@@ -1,0 +1,46 @@
+<mujoco model="compound_wall">
+  <compiler angle="radian"/>
+
+  <asset>
+    <texture type="2d" colorspace="linear" name="Image_0" file="Image_0.png"/>
+    <texture type="2d" colorspace="linear" name="Image_9" file="Image_9.png"/>
+    <texture type="2d" colorspace="linear" name="Image_6" file="Image_6.png"/>
+    <texture type="2d" colorspace="linear" name="Image_3" file="Image_3.png"/>
+    <material name="material_0" rgba="0.35 0.32 0.29 1"/>
+    <material name="material_1" texture="Image_0"/>
+    <material name="material_2" texture="Image_9"/>
+    <material name="material_3" texture="Image_6"/>
+    <material name="material_4" texture="Image_3"/>
+    <mesh name="compound_wall_0" file="compound_wall_0.obj" inertia="shell"/>
+    <mesh name="compound_wall_1" file="compound_wall_1.obj" inertia="shell"/>
+    <mesh name="compound_wall_2" file="compound_wall_2.obj" inertia="shell"/>
+    <mesh name="compound_wall_3" file="compound_wall_3.obj" inertia="shell"/>
+    <mesh name="compound_wall_4" file="compound_wall_4.obj" inertia="shell"/>
+  </asset>
+
+  <worldbody>
+    <geom name="visual_0" type="mesh" contype="0" conaffinity="0" group="2" material="material_0" mesh="compound_wall_0"/>
+    <geom name="visual_1" type="mesh" contype="0" conaffinity="0" group="2" material="material_1" mesh="compound_wall_1"/>
+    <geom name="visual_2" type="mesh" contype="0" conaffinity="0" group="2" material="material_2" mesh="compound_wall_2"/>
+    <geom name="visual_3" type="mesh" contype="0" conaffinity="0" group="2" material="material_3" mesh="compound_wall_3"/>
+    <geom name="visual_4" type="mesh" contype="0" conaffinity="0" group="2" material="material_4" mesh="compound_wall_4"/>
+    <geom name="collision_0" size="0.423422 0.00366355 0.00365365" pos="-0.432308 0.00167262 2.15981" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_1" size="0.423422 0.00360015 0.00362062" pos="-0.432308 0.00162332 2.15979" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_2" size="0.423422 0.00366353 0.00365376" pos="-0.432308 0.106396 2.29409" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_3" size="0.423422 0.00360016 0.00362062" pos="-0.432308 0.106347 2.29408" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_4" size="0.423422 0.00366378 0.00365305" pos="-0.432308 0.222038 2.43119" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_5" size="0.423422 0.00360059 0.00362074" pos="-0.432308 0.221988 2.43117" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_6" size="0.423422 0.00366354 0.00365365" pos="0.423272 0.00167245 2.15981" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_7" size="0.423422 0.00360015 0.00362062" pos="0.423272 0.00162314 2.15979" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_8" size="0.423422 0.00366353 0.00365376" pos="0.423272 0.106396 2.29409" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_9" size="0.423422 0.00360016 0.00362062" pos="0.423272 0.106346 2.29408" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_10" size="0.423422 0.00366377 0.00365305" pos="0.423272 0.222037 2.43119" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_11" size="0.423422 0.0036006 0.00362074" pos="0.423272 0.221988 2.43117" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_12" size="0.0704156 0.135025 1.02062" pos="-0.918928 -0.102265 1.02074" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_13" size="0.0704156 0.135025 1.02062" pos="0.918928 -0.102265 1.02074" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_14" size="0.977805 0.122226 0.339379" pos="-0.000265002 -0.102192 1.69767" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_15" size="0.977805 0.00794458 0.33938" pos="-0.000265032 -0.216473 1.01877" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_16" size="0.977805 0.00794484 0.33938" pos="-0.000264972 0.0120891 1.01877" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_17" size="0.977805 0.122226 0.33938" pos="-0.000265002 -0.102192 0.33938" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+  </worldbody>
+</mujoco>

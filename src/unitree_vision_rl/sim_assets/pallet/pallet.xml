@@ -1,0 +1,26 @@
+<mujoco model="pallet">
+  <compiler angle="radian"/>
+
+  <asset>
+    <texture type="2d" colorspace="linear" name="T_Wood_New_A1_Albedo" file="T_Wood_New_A1_Albedo.png"/>
+    <material name="material_0" texture="T_Wood_New_A1_Albedo"/>
+    <mesh name="pallet_0" file="pallet_0.obj" inertia="shell"/>
+  </asset>
+
+  <worldbody>
+    <geom name="visual_0" type="mesh" contype="0" conaffinity="0" group="2" material="material_0" mesh="pallet_0"/>
+    <geom name="collision_0" size="0.5 0.0198793 0.0499591" pos="-0.000449982 -0.580121 0.0499591" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_1" size="0.5 0.0198793 0.0499591" pos="-0.000449982 -0.000839378 0.0499592" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_2" size="0.5 0.0198792 0.0499591" pos="-0.000449982 0.578442 0.0499593" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_3" size="0.05 0.6 0.0100001" pos="-0.45045 3.8147e-08 0.109918" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_4" size="0.05 0.6 0.0100001" pos="-0.35035 3.8147e-08 0.109918" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_5" size="0.05 0.6 0.0100001" pos="-0.25025 3.8147e-08 0.109918" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_6" size="0.05 0.6 0.0100001" pos="-0.15015 3.8147e-08 0.109918" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_7" size="0.05 0.6 0.0100001" pos="-0.05005 3.8147e-08 0.109918" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_8" size="0.05 0.6 0.0100001" pos="0.05005 3.8147e-08 0.109918" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_9" size="0.05 0.6 0.0100001" pos="0.15015 3.8147e-08 0.109918" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_10" size="0.05 0.6 0.0100001" pos="0.25025 3.8147e-08 0.109918" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_11" size="0.05 0.6 0.0100001" pos="0.35035 3.8147e-08 0.109918" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_12" size="0.05 0.6 0.0100001" pos="0.45045 3.8147e-08 0.109918" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+  </worldbody>
+</mujoco>

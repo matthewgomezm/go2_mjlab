@@ -1,0 +1,38 @@
+<mujoco model="tall_pallet">
+  <compiler angle="radian"/>
+
+  <asset>
+    <texture type="2d" colorspace="linear" name="T_Pallet_A1_Albedo" file="T_Pallet_A1_Albedo.png"/>
+    <material name="material_0" texture="T_Pallet_A1_Albedo"/>
+    <mesh name="tall_pallet_0" file="tall_pallet_0.obj" inertia="shell"/>
+  </asset>
+
+  <worldbody>
+    <geom name="visual_0" type="mesh" contype="0" conaffinity="0" group="2" material="material_0" mesh="tall_pallet_0"/>
+    <geom name="added_0" size="0.6 0.0365 0.017" pos="0 -0.2115 0.189" type="box" contype="0" conaffinity="0" group="2" rgba="0.4 0.31 0.23 1"/>
+    <geom name="added_1" size="0.6 0.033 0.017" pos="0 -0.002 0.189" type="box" contype="0" conaffinity="0" group="2" rgba="0.4 0.31 0.23 1"/>
+    <geom name="added_2" size="0.6 0.038 0.017" pos="0 0.209 0.189" type="box" contype="0" conaffinity="0" group="2" rgba="0.4 0.31 0.23 1"/>
+    <geom name="collision_0" size="0.600094 0.0816829 0.0151585" pos="-0.000373077 -0.31851 0.0151585" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_1" size="0.0786693 0.08197 0.0526241" pos="0.522631 -0.316831 0.0836474" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_2" size="0.599814 0.0762892 0.0183851" pos="-0.000366974 -0.323904 0.190261" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_3" size="0.0778357 0.399933 0.0176642" pos="0.522434 -3.582e-05 0.15402" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_4" size="0.0786693 0.08197 0.0526241" pos="0.000793602 -0.316831 0.0836474" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_5" size="0.0778357 0.399933 0.0176642" pos="4.86565e-05 -3.582e-05 0.15402" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_6" size="0.0786693 0.08197 0.0526241" pos="-0.522607 -0.316831 0.0836474" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_7" size="0.0778357 0.399933 0.0176642" pos="-0.522473 -3.582e-05 0.15402" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_8" size="0.600094 0.082058 0.0151585" pos="-0.000373077 0.000446606 0.0151585" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_9" size="0.0786693 0.08197 0.0526241" pos="-0.519422 -0.000176554 0.0836474" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_10" size="0.0786693 0.08197 0.0526241" pos="-0.522607 0.317927 0.0836474" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_11" size="0.600037 0.0816456 0.0153348" pos="-0.00104809 0.318547 0.0153348" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_12" size="0.60051 0.0700578 0.0183851" pos="0.00159077 0.100606 0.190261" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_13" size="0.594759 0.0700578 0.0183851" pos="-0.00149715 -0.104875 0.190261" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_14" size="0.600119 0.07663 0.0183851" pos="-0.00198193 0.323231 0.190261" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_15" size="0.0786693 0.08197 0.0526241" pos="0.000793602 0.317927 0.0836474" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_16" size="0.0786693 0.08197 0.0526241" pos="0.522631 0.317927 0.0836474" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_17" size="0.0786693 0.08197 0.0526241" pos="0.522631 -0.000176554 0.0836474" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_18" size="0.0786693 0.08197 0.0526241" pos="0.000793602 -0.000176554 0.0836474" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_19" size="0.6 0.0365 0.017" pos="0 -0.2115 0.189" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_20" size="0.6 0.033 0.017" pos="0 -0.002 0.189" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+    <geom name="collision_21" size="0.6 0.038 0.017" pos="0 0.209 0.189" type="box" group="4" rgba="0.2 0.6 0.2 0.4"/>
+  </worldbody>
+</mujoco>

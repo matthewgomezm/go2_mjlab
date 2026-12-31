@@ -29,6 +29,10 @@ from mjlab.terrains.config import ROUGH_TERRAINS_CFG
 from mjlab.utils.noise import UniformNoiseCfg as Unoise
 from mjlab.viewer import ViewerConfig
 
+from unitree_vision_rl.unitree_go2.mdp.keyboard_command import (
+  KeyboardVelocityCommandCfg,
+)
+
 
 def create_velocity_env_cfg() -> ManagerBasedRlEnvCfg:
   ##
@@ -172,7 +176,7 @@ def create_velocity_env_cfg() -> ManagerBasedRlEnvCfg:
   ##
 
   commands: dict[str, CommandTermCfg] = {
-    "twist": UniformVelocityCommandCfg(
+    "twist": KeyboardVelocityCommandCfg(
       entity_name="robot",
       resampling_time_range=(3.0, 8.0),
       rel_standing_envs=0.1,

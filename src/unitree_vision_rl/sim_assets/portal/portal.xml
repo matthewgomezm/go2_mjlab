@@ -1,0 +1,34 @@
+<mujoco model="portal">
+  <compiler angle="radian"/>
+
+  <asset>
+    <texture type="2d" colorspace="linear" name="Image_0" file="Image_0.png"/>
+    <material name="material_0" texture="Image_0"/>
+    <material name="material_1" rgba="0.45 0.06 0.05 1"/>
+    <mesh name="portal_0" file="portal_0.obj" inertia="shell"/>
+    <mesh name="portal_1" file="portal_1.obj" inertia="shell"/>
+    <mesh name="hull_0" vertex="-2.0994 -0.1315 1.953 -2.0994 0.1314 1.953 -1.9134 -0.1315 1.953 -1.4019 -0.1315 1.9538 -2.0994 -0.1314 3 -2.0994 0.1315 3 -1.4021 0.1314 1.953 -1.4021 -0.1313 1.953 -0.4965 -0.1314 2.5832 -0.4965 -0.1314 3 -0.4965 0.1315 3 -0.4965 0.1314 2.5832" inertia="shell"/>
+    <mesh name="hull_1" vertex="1.3889 -0.1315 1.9632 1.3889 0.1314 1.9632 2.0994 -0.1315 1.9632 0.5359 -0.1314 3 0.5359 -0.1314 2.583 2.0994 0.1314 1.9632 0.5359 0.1314 2.583 0.5359 0.1314 2.5833 0.5359 0.1315 3 2.0994 -0.1314 3 2.0994 0.1315 3" inertia="shell"/>
+    <mesh name="hull_2" vertex="0.5358 -0.1315 2.5831 -0.4964 -0.1315 2.5833 0.5358 0.1314 2.5831 0.5358 -0.1315 3 -0.4964 0.1314 2.5833 -0.4964 -0.1315 3 0.5358 0.1314 2.5834 0.5355 0.1314 2.5833 0.5358 0.1315 3 -0.4964 0.1315 3 0.5358 0.1315 2.749" inertia="shell"/>
+    <mesh name="hull_3" vertex="2.0994 0.1315 1.9632 2.0994 -0.1314 1.9632 2.0994 0.1314 0.9331 1.402 0.1315 1.9536 1.389 0.1315 1.9632 1.389 -0.1314 1.9632 1.733 -0.1315 0.9352 2.0994 -0.1315 0.9331 1.7323 0.1314 0.9331 1.7323 -0.1315 0.9331" inertia="shell"/>
+    <mesh name="hull_4" vertex="2.0994 0.1315 0.9331 2.0994 -0.1314 0.9331 2.0994 0.1314 -0 1.7323 0.1315 0.9331 1.7323 -0.1314 0.9331 2.0994 -0.1315 -0 1.4291 0.1314 -0 1.4291 -0.1315 -0" inertia="shell"/>
+    <mesh name="hull_5" vertex="-1.4023 0.1315 1.953 -2.0994 0.1315 1.953 -1.4023 -0.1313 1.953 -1.733 0.1314 0.935 -2.0994 -0.1314 1.953 -2.0994 0.1314 0.935 -1.9135 -0.1314 1.953 -1.733 -0.1315 0.9352 -1.733 -0.1314 0.935 -2.0994 -0.1315 0.935 -2.0104 -0.1315 0.935" inertia="shell"/>
+    <mesh name="hull_6" vertex="-1.4291 0.1314 -0 -1.4291 -0.1315 -0 -2.0993 0.1314 -0 -1.7329 0.1315 0.935 -2.0993 -0.1315 -0 -1.7329 -0.1314 0.935 -2.0104 -0.1314 0.935 -2.0993 0.1315 0.935 -2.0993 -0.1314 0.935" inertia="shell"/>
+    <mesh name="hull_7" vertex="-2.4375 -0.1875 0 -2.0994 -0.1875 0 -2.4375 -0.1875 3 -2.4375 0.1875 0 -2.0994 0.1875 0 -2.0994 -0.1875 3 -2.4375 0.1875 3 -2.0994 0.1875 3" inertia="shell"/>
+    <mesh name="hull_8" vertex="2.0994 -0.1875 0 2.4375 -0.1875 0 2.0994 -0.1875 3 2.0994 0.1875 0 2.4375 0.1875 0 2.4375 -0.1875 3 2.0994 0.1875 3 2.4375 0.1875 3" inertia="shell"/>
+  </asset>
+
+  <worldbody>
+    <geom name="visual_0" type="mesh" contype="0" conaffinity="0" group="2" material="material_0" mesh="portal_0"/>
+    <geom name="visual_1" type="mesh" contype="0" conaffinity="0" group="2" material="material_1" mesh="portal_1"/>
+    <geom name="collision_0" type="mesh" group="4" rgba="0.2 0.6 0.2 0.4" mesh="hull_0"/>
+    <geom name="collision_1" type="mesh" group="4" rgba="0.2 0.6 0.2 0.4" mesh="hull_1"/>
+    <geom name="collision_2" type="mesh" group="4" rgba="0.2 0.6 0.2 0.4" mesh="hull_2"/>
+    <geom name="collision_3" type="mesh" group="4" rgba="0.2 0.6 0.2 0.4" mesh="hull_3"/>
+    <geom name="collision_4" type="mesh" group="4" rgba="0.2 0.6 0.2 0.4" mesh="hull_4"/>
+    <geom name="collision_5" type="mesh" group="4" rgba="0.2 0.6 0.2 0.4" mesh="hull_5"/>
+    <geom name="collision_6" type="mesh" group="4" rgba="0.2 0.6 0.2 0.4" mesh="hull_6"/>
+    <geom name="collision_7" type="mesh" group="4" rgba="0.2 0.6 0.2 0.4" mesh="hull_7"/>
+    <geom name="collision_8" type="mesh" group="4" rgba="0.2 0.6 0.2 0.4" mesh="hull_8"/>
+  </worldbody>
+</mujoco>
