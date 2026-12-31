@@ -9,15 +9,18 @@ import sys
 import mujoco
 import viser
 from mjlab.scene import Scene, SceneCfg
+from mjlab.terrains import TerrainEntityCfg
 from mjviser import Viewer
 
-from unitree_vision_rl.loading_dock import loading_dock_terrain_cfg
+from unitree_vision_rl.terrain_cfgs import (
+  loading_dock_terrains_cfg,
+  urban_ruins_terrains_cfg,
+)
 from unitree_vision_rl.unitree_go2.unitree_go2 import get_go2_robot_cfg
-from unitree_vision_rl.urban_ruins import urban_ruins_terrain_cfg
 
 SCENES = {
-  "loading_dock": loading_dock_terrain_cfg,
-  "urban_ruins": urban_ruins_terrain_cfg,
+  "loading_dock": loading_dock_terrains_cfg,
+  "urban_ruins": urban_ruins_terrains_cfg,
 }
 
 
@@ -25,7 +28,9 @@ def main() -> None:
   if len(sys.argv) != 2 or sys.argv[1] not in SCENES:
     sys.exit(f"Choose a scene: {', '.join(SCENES)}")
 
-  terrain = SCENES[sys.argv[1]]()
+  terrain = TerrainEntityCfg(
+    terrain_type="generator", terrain_generator=SCENES[sys.argv[1]]()
+  )
   scene = Scene(
     SceneCfg(terrain=terrain, entities={"robot": get_go2_robot_cfg()}), device="cpu"
   )

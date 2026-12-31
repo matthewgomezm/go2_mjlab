@@ -25,16 +25,13 @@ from mjlab.sensor import (
 from mjlab.tasks.manipulation.mdp.observations import camera_depth
 from mjlab.tasks.velocity import mdp
 from mjlab.tasks.velocity.mdp import UniformVelocityCommandCfg
-from mjlab.terrains import TerrainEntityCfg
 from mjlab.terrains.config import *
 
-from unitree_vision_rl.loading_dock import loading_dock_terrain_cfg
 from unitree_vision_rl.scene_assets import SCAN_GROUPS
 from unitree_vision_rl.terrain_cfgs import *
 from unitree_vision_rl.unitree_go2.mdp import mdp as custom_mdp
 from unitree_vision_rl.unitree_go2.tasks import create_velocity_env_cfg
 from unitree_vision_rl.unitree_go2.unitree_go2 import *
-from unitree_vision_rl.urban_ruins import urban_ruins_terrain_cfg
 
 # Go2 naming
 BASE_BODY = "base_link"
@@ -823,15 +820,16 @@ def unitree_go2_student_walter_d435_env_cfg(
   return _use_d435_camera(cfg, play)
 
 
-#######################
-# scene env configs: terrains built from converted USD assets
-#######################
 def unitree_go2_loading_dock_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
-  return _use_scene(unitree_go2_rough_env_cfg(play=play), loading_dock_terrain_cfg())
+  cfg = unitree_go2_rough_env_cfg(play=play)
+  cfg.scene.terrain.terrain_generator = loading_dock_terrains_cfg()
+  return _use_scene_assets(cfg)
 
 
 def unitree_go2_urban_ruins_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
-  return _use_scene(unitree_go2_rough_env_cfg(play=play), urban_ruins_terrain_cfg())
+  cfg = unitree_go2_rough_env_cfg(play=play)
+  cfg.scene.terrain.terrain_generator = urban_ruins_terrains_cfg()
+  return _use_scene_assets(cfg)
 
 
 # RNN D435 students in the scenes. same setup as the walter student, so its
@@ -840,28 +838,23 @@ def unitree_go2_student_loading_dock_d435_env_cfg(
   play: bool = False,
 ) -> ManagerBasedRlEnvCfg:
   cfg = unitree_go2_student_walter_d435_env_cfg(play=play)
-  return _use_scene(cfg, loading_dock_terrain_cfg())
+  cfg.scene.terrain.terrain_generator = loading_dock_terrains_cfg()
+  return _use_scene_assets(cfg)
 
 
 def unitree_go2_student_urban_ruins_d435_env_cfg(
   play: bool = False,
 ) -> ManagerBasedRlEnvCfg:
   cfg = unitree_go2_student_walter_d435_env_cfg(play=play)
-  return _use_scene(cfg, urban_ruins_terrain_cfg())
+  cfg.scene.terrain.terrain_generator = urban_ruins_terrains_cfg()
+  return _use_scene_assets(cfg)
 
 
-# swaps an env's terrain for a scene
-def _use_scene(
-  cfg: ManagerBasedRlEnvCfg, terrain: TerrainEntityCfg
-) -> ManagerBasedRlEnvCfg:
-  cfg.scene.terrain = terrain
-
-  # let the height scans see the assets' collision boxes, not just the ground
+def _use_scene_assets(cfg: ManagerBasedRlEnvCfg) -> ManagerBasedRlEnvCfg:
   for sensor in cfg.scene.sensors or ():
     if isinstance(sensor, (RayCastSensorCfg, TerrainHeightSensorCfg)):
       sensor.include_geom_groups = SCAN_GROUPS
 
-  # one fixed layout, so there are no difficulty levels to move through
   cfg.curriculum.pop("terrain_levels", None)
 
   return cfg

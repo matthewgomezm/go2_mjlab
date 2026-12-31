@@ -1,6 +1,9 @@
 from mjlab.terrains import TerrainGeneratorCfg
 from mjlab.terrains.config import *
 
+from unitree_vision_rl.unitree_go2.terrains.loading_dock import LoadingDockCfg
+from unitree_vision_rl.unitree_go2.terrains.urban_ruins import UrbanRuinsCfg
+
 # custom configs when adding new envs. can scale to any type and any difficulty.
 
 
@@ -212,4 +215,27 @@ def walter_terrains_cfg() -> TerrainGeneratorCfg:
         proportion=0.05, noise_range=(0.02, 0.08), scale_with_difficulty=True
       ),
     },
+  )
+
+
+# scenes built from converted USD assets. one fixed layout each, so no curriculum
+def loading_dock_terrains_cfg() -> TerrainGeneratorCfg:
+  return TerrainGeneratorCfg(
+    size=(20.0, 10.0),
+    border_width=5.0,
+    num_rows=1,
+    num_cols=1,
+    seed=0,  # same gravel every time
+    sub_terrains={"loading_dock": LoadingDockCfg()},
+  )
+
+
+def urban_ruins_terrains_cfg() -> TerrainGeneratorCfg:
+  return TerrainGeneratorCfg(
+    size=(20.0, 10.0),
+    border_width=5.0,
+    num_rows=1,
+    num_cols=1,
+    seed=0,  # same debris every time
+    sub_terrains={"urban_ruins": UrbanRuinsCfg()},
   )

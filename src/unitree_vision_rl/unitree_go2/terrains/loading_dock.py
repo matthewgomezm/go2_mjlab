@@ -5,10 +5,8 @@ from dataclasses import dataclass
 
 import mujoco
 import numpy as np
-from mjlab.terrains import TerrainEntityCfg
 from mjlab.terrains.terrain_generator import (
   SubTerrainCfg,
-  TerrainGeneratorCfg,
   TerrainGeometry,
   TerrainOutput,
 )
@@ -101,18 +99,3 @@ class LoadingDockCfg(SubTerrainCfg):
     for name, pos, yaw in PLACEMENTS:
       geometries += add_asset(spec, name, pos, yaw)
     return TerrainOutput(origin=np.array([1.5, 7.5, 0.0]), geometries=geometries)
-
-
-def loading_dock_terrain_cfg() -> TerrainEntityCfg:
-  size = (20.0, 10.0)
-  return TerrainEntityCfg(
-    terrain_type="generator",
-    terrain_generator=TerrainGeneratorCfg(
-      size=size,
-      num_rows=1,
-      num_cols=1,
-      border_width=5.0,
-      seed=0,  # The same gravel every time.
-      sub_terrains={"loading_dock": LoadingDockCfg(size=size)},
-    ),
-  )

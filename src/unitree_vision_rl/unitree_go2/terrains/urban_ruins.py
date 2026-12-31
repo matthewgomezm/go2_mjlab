@@ -4,10 +4,8 @@ from dataclasses import dataclass
 
 import mujoco
 import numpy as np
-from mjlab.terrains import TerrainEntityCfg
 from mjlab.terrains.terrain_generator import (
   SubTerrainCfg,
-  TerrainGeneratorCfg,
   TerrainGeometry,
   TerrainOutput,
 )
@@ -182,18 +180,3 @@ class UrbanRuinsCfg(SubTerrainCfg):
     geometries += add_sandbags(spec, on_ground(16.0, 0.8, 0), 90, 3, 3, rng)
     geometries += add_sandbags(spec, on_ground(16.0, 3.3, 0), 90, 3, 2, rng)
     return TerrainOutput(origin=np.array([*START, 0.0]), geometries=geometries)
-
-
-def urban_ruins_terrain_cfg() -> TerrainEntityCfg:
-  size = (20.0, 10.0)
-  return TerrainEntityCfg(
-    terrain_type="generator",
-    terrain_generator=TerrainGeneratorCfg(
-      size=size,
-      num_rows=1,
-      num_cols=1,
-      border_width=5.0,
-      seed=0,  # The same debris every time.
-      sub_terrains={"urban_ruins": UrbanRuinsCfg(size=size)},
-    ),
-  )
